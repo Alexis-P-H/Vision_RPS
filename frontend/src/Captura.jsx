@@ -1,13 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { crearDetector } from './detector'
+
+const GESTOS = ['piedra', 'papel', 'tijera', 'ninguno']
+
+function dibujar(canvas, video, puntos) {
+  canvas.width = video.videoWidth
+  canvas.height = video.videoHeight
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  if (!puntos) return
+
+  ctx.fillStyle = 'lime'
+  for (const punto of puntos) {
+    const x = punto.x * canvas.width
+    const y = punto.y * canvas.height
+    ctx.beginPath()
+    ctx.arc(x, y, 5, 0, 2 * Math.PI)
+    ctx.fill()
+  }
+}
+
 export default function Captura() {
   const videoRef = useRef(null)
+  const canvasRef = useRef(null)
   const detectorRef = useRef(null)
   const [error, setError] = useState(null)
   const [listo, setListo] = useState(false)
   const resultadoRef = useRef(null)
   const [hayMano, setHayMano] = useState(false)
-
+  const [persona, setPersona] = useState('')
+  const [ejemplos, setEjemplos] = useState([])
   useEffect(() => {
     let stream = null
     let cancelado = false
@@ -77,6 +99,7 @@ useEffect(() => {
 
   const puntos = resultado.landmarks[0]
   setHayMano(puntos !== undefined)
+  if (canvasRef.current) dibujar(canvasRef.current, video, puntos)
 }
 
     cuadro = requestAnimationFrame(detectar)
@@ -87,15 +110,60 @@ useEffect(() => {
   return () => cancelAnimationFrame(cuadro)
 }, [listo])
 
+function guardar(gesto) {
+  const resultado = resultadoRef.current
+  const puntos = resultado?.landmarks[0]
+  if (!puntos) return
+
+  const ejemplo = {
+    gesto,
+    persona: persona.trim().toLowerCase(),
+    mano: resultado.handedness[0][0].categoryName,
+    ancho: videoRef.current.videoWidth,
+    alto: videoRef.current.videoHeight,
+    puntos: puntos.map((p) => ({ x: p.x, y: p.y, z: p.z })),
+  }
+  setEjemplos((anteriores) => [...anteriores, ejemplo])
+}
+
+function descargar() {
+  const archivo = new Blob([JSON.stringify(ejemplos)], { type: 'application/json' })
+  const url = URL.createObjectURL(archivo)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = 'ejemplos.json'
+  enlace.click()
+  URL.revokeObjectURL(url)
+}
+
 
   return (
     <main>
       <h1>Captura de gestos</h1>
-      <video ref={videoRef} autoPlay playsInline muted />
+      <div className="visor">
+        <video ref={videoRef} autoPlay playsInline muted />
+        <canvas ref={canvasRef} />
+        </div>
       {error && <p role="alert">{error}</p>}
 
       <p>{listo ? 'Detector listo' : 'Cargando detector...'}</p>
       <p>{hayMano ? 'Hay mano' : 'Detectando mano'}</p>
+      <label>
+  Tu nombre
+  <input value={persona} onChange={(e) => setPersona(e.target.value)} />
+</label>
+
+<div className="botones">
+  {GESTOS.map((g) => (
+    <button key={g} onClick={() => guardar(g)} disabled={!hayMano || !persona.trim()}>
+      {g} ({ejemplos.filter((e) => e.gesto === g).length})
+    </button>
+  ))}
+</div>
+
+<button onClick={descargar} disabled={ejemplos.length === 0}>
+  Descargar {ejemplos.length} ejemplos
+</button>
     </main>
   )
 }
