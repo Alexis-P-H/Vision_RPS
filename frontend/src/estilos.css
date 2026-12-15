@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#f4f6f3, #141a17);
+  --panel: light-dark(#ffffff, #1e2722);
+  --texto: light-dark(#17211b, #eaf1ec);
+  --suave: light-dark(#58665d, #a0b0a6);
+  --linea: light-dark(#d3dbd5, #36433b);
+  --accion: light-dark(#17663f, #7fd6a5);
+  --sobre-accion: light-dark(#ffffff, #10231a);
+  font-family: system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem; display: grid; gap: 1.25rem; }
+h1, h2, p { margin: 0; }
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: 0.35rem; }
+
+input {
+  font: inherit;
+  padding: 0.75rem;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: 0.5rem;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.85rem 1rem;
+  color: var(--sobre-accion);
+  background: var(--accion);
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button[aria-pressed='true'] { opacity: 1; }
+:focus-visible { outline: 3px solid var(--accion); outline-offset: 2px; }
+
+.nota { color: var(--suave); font-size: 0.9rem; }
+.marcador { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.marcador > div {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-radius: 0.75rem;
+}
+.marcador strong { max-width: 100%; overflow-wrap: anywhere; }
+.puntos { font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mesa { min-height: 12rem; display: grid; place-content: center; justify-items: center; gap: 0.75rem; text-align: center; }
+.grande { font-size: 4.5rem; line-height: 1.1; }
+.grande small { font-size: 1rem; color: var(--suave); }
+.botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.botones button { display: grid; justify-items: center; padding-inline: 0.25rem; }
+.botones span { font-size: 2.25rem; }
+[role='alert'] { color: light-dark(#a3261b, #ff9d91); }
