@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { usePartida } from './usePartida.js'
+import CamaraJuego from './CamaraJuego.jsx'
 
 const JUGADAS = ['piedra', 'papel', 'tijera']
 const ICONOS = { piedra: '✊', papel: '✋', tijera: '✌️', ninguno: '❔' }
@@ -71,6 +72,8 @@ export default function App() {
         {fase === 'espera' && <h2>{rival ? '¿Listos?' : 'Esperando a tu rival…'}</h2>}
         {partida.aviso && <p role="alert">{partida.aviso}</p>}
       </section>
+
+      <CamaraJuego activa={fase === 'jugando' && !partida.miJugada} onJugar={jugar} />
 
       {fase === 'jugando' ? (
         <div className="botones">

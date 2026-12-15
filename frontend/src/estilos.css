@@ -66,3 +66,6 @@ button[aria-pressed='true'] { opacity: 1; }
 .visor { position: relative; }
 .visor video, .visor canvas { display: block; width: 100%; transform: scaleX(-1); }
 .visor canvas { position: absolute; inset: 0; height: 100%; }
+
+.camara { display: grid; justify-items: center; gap: 0.5rem; }
+.camara .visor { width: 100%; max-width: 20rem; }
