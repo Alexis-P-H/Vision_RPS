@@ -3,6 +3,7 @@ import { crearDetector } from './detector.js'
 import { crearClasificador } from './clasificador.js'
 import { normalizar } from './normalizar.js'
 
+
 // A. Aquí pega la función dibujar
 function dibujar(canvas, video, puntos) {
   canvas.width = video.videoWidth
@@ -115,7 +116,7 @@ export function useGestos() {
 
         if (puntos && clasificadorRef.current && !ocupadoRef.current) {
           ocupadoRef.current = true
-          clasificadorRef.current(normalizar(puntos, 1, 1))
+          clasificadorRef.current(normalizar(puntos, video.videoWidth, video.videoHeight))
             .then(setPrediccion)
             .catch(() => setError('No se pudo clasificar el gesto.'))
             .finally(() => {
