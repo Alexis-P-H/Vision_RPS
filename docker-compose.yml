@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    ports: ["8000:8000"]
+    environment:
+      # En Windows, Docker no avisa los cambios de archivos.
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes: ["./backend:/app"]
+
+  frontend:
+    build: ./frontend
+    ports: ["5173:5173"]
+    environment:
+      BACKEND_URL: http://backend:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on: [backend]

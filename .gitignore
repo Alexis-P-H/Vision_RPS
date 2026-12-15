@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.ipynb_checkpoints/
+# Los datos de entrenamiento se guardan en Google Drive, no en Git
+modelo/datos/
