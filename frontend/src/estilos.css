@@ -62,3 +62,7 @@ button[aria-pressed='true'] { opacity: 1; }
 .botones button { display: grid; justify-items: center; padding-inline: 0.25rem; }
 .botones span { font-size: 2.25rem; }
 [role='alert'] { color: light-dark(#a3261b, #ff9d91); }
+
+.visor { position: relative; }
+.visor video, .visor canvas { display: block; width: 100%; transform: scaleX(-1); }
+.visor canvas { position: absolute; inset: 0; height: 100%; }
