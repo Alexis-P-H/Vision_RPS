@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { crearDetector } from './detector'
+import { crearClasificador } from './clasificador.js'
+import { normalizar } from './normalizar.js'
 
 const GESTOS = ['piedra', 'papel', 'tijera', 'ninguno']
 
@@ -30,6 +32,9 @@ export default function Captura() {
   const [hayMano, setHayMano] = useState(false)
   const [persona, setPersona] = useState('')
   const [ejemplos, setEjemplos] = useState([])
+  const clasificadorRef = useRef(null)
+  const ocupadoRef = useRef(false)
+  const [prediccion, setPrediccion] = useState(null)
   useEffect(() => {
     let stream = null
     let cancelado = false
@@ -86,6 +91,14 @@ export default function Captura() {
 }, [])
 
 useEffect(() => {
+  crearClasificador()
+    .then((clasificar) => {
+      clasificadorRef.current = clasificar
+    })
+    .catch(() => setError('No se pudo cargar el modelo de gestos.'))
+}, [])
+
+useEffect(() => {
   if (!listo) return
   let cuadro = 0
 
@@ -100,12 +113,23 @@ useEffect(() => {
   const puntos = resultado.landmarks[0]
   setHayMano(puntos !== undefined)
   if (canvasRef.current) dibujar(canvasRef.current, video, puntos)
+
+  if (puntos && clasificadorRef.current && !ocupadoRef.current) {
+  ocupadoRef.current = true
+  clasificadorRef.current(normalizar(puntos, 1, 1))
+    .then(setPrediccion)
+    .catch(() => setError('No se pudo clasificar el gesto.'))
+    .finally(() => {
+      ocupadoRef.current = false
+    })
+}   
 }
 
     cuadro = requestAnimationFrame(detectar)
   }
 
   detectar()
+
 
   return () => cancelAnimationFrame(cuadro)
 }, [listo])
@@ -148,6 +172,11 @@ function descargar() {
 
       <p>{listo ? 'Detector listo' : 'Cargando detector...'}</p>
       <p>{hayMano ? 'Hay mano' : 'Detectando mano'}</p>
+      <h2>
+  {hayMano && prediccion
+    ? `${prediccion.gesto} (${Math.round(prediccion.confianza * 100)} %)`
+    : 'Sin gesto'}
+</h2>
       <label>
   Tu nombre
   <input value={persona} onChange={(e) => setPersona(e.target.value)} />
